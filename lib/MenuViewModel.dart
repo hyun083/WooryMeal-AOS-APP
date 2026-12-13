@@ -1,9 +1,12 @@
 import 'dart:convert';
 import 'Meal.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 
 class MenuViewModel{
+  static const _appConfig = MethodChannel('com.DevHyun.woorymeal/config');
+
   List<MealTable> menus = [];
   MealTable? todayMenu;
   List<MealTable> weeklyMenus = [];
@@ -13,7 +16,18 @@ class MenuViewModel{
     DateTime now = DateTime.now();
     String todayStr = DateFormat('yyyy-MM-dd').format(now);
 
-    final url = Uri.parse('https://woorymeal-api-server.fly.dev/menu');
+    const endpointOverride = String.fromEnvironment('MEAL_API_URL');
+    final endpoint = endpointOverride.isNotEmpty
+        ? endpointOverride
+        : await _appConfig.invokeMethod<String>('getMealApiUrl');
+    final url = Uri.tryParse(endpoint ?? '');
+    if (url == null ||
+        url.host.isEmpty ||
+        (url.scheme != 'https' && url.scheme != 'http')) {
+      throw StateError(
+        'Set MEAL_API_URL to a full HTTP or HTTPS URL in meal-api.local.json.',
+      );
+    }
     final response = await http.get(url);
 
     if (response.statusCode == 200) {

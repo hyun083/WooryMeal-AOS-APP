@@ -113,7 +113,7 @@ class _MyHomePageState extends State<MyHomePage> with WidgetsBindingObserver{
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        print("fetchData fail!");
+        print(e is StateError ? e.message : 'fetchData fail!');
       });
     } finally {
       if (!mounted) return;
