@@ -46,8 +46,11 @@ flutter {
 ---------------
  */
 
-import java.util.Properties
+import groovy.json.JsonException
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
 import java.io.FileInputStream
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -63,10 +66,25 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+val mealApiConfigFile = rootProject.layout.projectDirectory.file("../meal-api.local.json")
+val mealApiConfig = providers.fileContents(mealApiConfigFile).asText.orNull?.let { contents ->
+    try {
+        JsonSlurper().parseText(contents) as? Map<*, *>
+            ?: throw GradleException("meal-api.local.json must contain a JSON object.")
+    } catch (_: JsonException) {
+        throw GradleException("meal-api.local.json must contain valid JSON.")
+    }
+}
+val mealApiUrl = (mealApiConfig?.get("MEAL_API_URL") as? String).orEmpty()
+
 android {
     namespace = "com.DevHyun.woorymeal"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
+
+    buildFeatures {
+        buildConfig = true
+    }
 
     signingConfigs {
         create("release") {
@@ -92,6 +110,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        buildConfigField("String", "MEAL_API_URL", JsonOutput.toJson(mealApiUrl))
     }
 
     buildTypes {

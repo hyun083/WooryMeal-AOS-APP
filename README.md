@@ -2,6 +2,30 @@
 
 Android app for WooryMeal service
 
+## Configure the meal API
+
+Create `meal-api.local.json` in the project root. Set `MEAL_API_URL` to the full
+meal endpoint, including its path.
+
+```json
+{
+  "MEAL_API_URL": "https://example.com/path/to/menu"
+}
+```
+
+Android builds read the file automatically. Use the project's regular Run
+button in Android Studio, or run these commands from the project root.
+
+```sh
+flutter run
+flutter build appbundle
+```
+
+After editing the file, stop and run the app again. To override the endpoint for
+a single run, pass `--dart-define=MEAL_API_URL=https://example.com/path/to/menu`.
+Git ignores the local file. Deployment builds need their own copy of the
+configuration. The compiled app contains the configured endpoint.
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.
