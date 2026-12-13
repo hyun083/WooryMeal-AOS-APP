@@ -79,7 +79,7 @@ val mealApiUrl = (mealApiConfig?.get("MEAL_API_URL") as? String).orEmpty()
 
 android {
     namespace = "com.DevHyun.woorymeal"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     buildFeatures {
@@ -106,8 +106,8 @@ android {
 
     defaultConfig {
         applicationId = "com.DevHyun.woorymeal"
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        minSdk = 24
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         buildConfigField("String", "MEAL_API_URL", JsonOutput.toJson(mealApiUrl))
